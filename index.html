@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 웹앱 프롬프트 설계판 · 바이브코딩</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #F4F9FC;
+    color: #1F2937;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 18px 18px 36px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    display: inline-block;
+    background: #EAF3FB;
+    border: 1.5px solid #BFD9EE;
+    color: #1B5E8C;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .tag.warn {
+    background: #FFF6DD;
+    border-color: #F2B731;
+    color: #9A6700;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 28px);
+    color: #1B5E8C;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 15px;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    cursor: pointer;
+    background: #1B5E8C;
+    color: #fff;
+    font-weight: 800;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: translateY(1px); }
+  .btn.y { background: #F2B731; color: #222; }
+  .btn.save { background: #34A688; color: #fff; }
+  .btn.ghost {
+    background: #fff;
+    color: #1B5E8C;
+    border: 1.5px solid #BFD9EE;
+    font-weight: 700;
+  }
+  .guide {
+    background: #fff;
+    border: 1px solid #BFD9EE;
+    border-left: 6px solid #34A688;
+    border-radius: 12px;
+    padding: 10px 15px;
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .col {
+    background: #fff;
+    border: 1.5px solid #BFD9EE;
+    border-radius: 18px;
+    padding: 12px 12px 14px;
+  }
+  .col h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #fff;
+    background: #1B5E8C;
+    border-radius: 10px;
+    padding: 7px 10px;
+    text-align: center;
+  }
+  .col h2 small {
+    font-weight: 500;
+    opacity: 0.88;
+    font-size: 12px;
+    display: block;
+    margin-top: 1px;
+  }
+  .chip {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 8px 12px;
+    margin: 6px 0;
+    border: 2px solid #BFD9EE;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    color: #222;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: #1B5E8C; background: #F8FBFF; }
+  .chip.on {
+    background: #34A688;
+    border-color: #34A688;
+    color: #fff;
+    font-weight: 800;
+  }
+  .chip.spin { background: #FFF6DD; border-color: #F2B731; color: #222; }
+  .chip.own {
+    border-style: dashed;
+    color: #1B5E8C;
+    font-weight: 700;
+  }
+  .chip.own.on { border-style: solid; color: #fff; }
+  .ownbox { margin-top: 6px; }
+  .ownbox input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    border: 2px solid #34A688;
+    border-radius: 10px;
+    outline: none;
+    background: #F4FBF8;
+  }
+  .ownbox input:focus { box-shadow: 0 0 0 3px rgba(52, 166, 136, 0.22); }
+  .ownbox small {
+    display: block;
+    font-size: 12px;
+    color: #555;
+    margin-top: 4px;
+  }
+  .out {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 14px;
+  }
+  .card {
+    background: #fff;
+    border: 1.5px solid #BFD9EE;
+    border-radius: 18px;
+    padding: 15px 17px;
+  }
+  .name {
+    font-size: 22px;
+    font-weight: 900;
+    color: #1B5E8C;
+    margin: 4px 0;
+  }
+  .desc {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+  }
+  .lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: #555;
+    margin-top: 10px;
+  }
+  .mix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .mix span {
+    background: #EAF3FB;
+    border: 1px solid #BFD9EE;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1B5E8C;
+  }
+  .ins {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 8px 12px;
+    align-items: start;
+  }
+  .ins .k {
+    background: #EAF3FB;
+    color: #1B5E8C;
+    font-weight: 800;
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .ins .k.rule { background: #FDECEC; color: #B02525; }
+  .ins .v {
+    font-size: 15px;
+    line-height: 1.55;
+    padding: 5px 7px;
+    border-radius: 8px;
+    border: 1px dashed transparent;
+    outline: none;
+  }
+  .ins .v[contenteditable]:hover { border-color: #BFD9EE; }
+  .ins .v[contenteditable]:focus {
+    border-color: #34A688;
+    background: #F4FBF8;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .toast {
+    color: #1C7C62;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .edited {
+    font-size: 12px;
+    color: #B07A00;
+    font-weight: 800;
+  }
+  .quick-fix {
+    margin-top: 14px;
+    background: #fff;
+    border: 1.5px solid #BFD9EE;
+    border-radius: 18px;
+    padding: 14px 17px;
+  }
+  .quick-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #1B5E8C;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .quick-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .qbtn {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    background: #F4F9FC;
+    border: 1.5px solid #BFD9EE;
+    color: #1B5E8C;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .qbtn:hover {
+    background: #EAF3FB;
+    border-color: #1B5E8C;
+  }
+  .qbtn.on {
+    background: #34A688;
+    border-color: #34A688;
+    color: #fff;
+  }
+  .quick-own {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .quick-own input {
+    flex: 1;
+    min-width: 220px;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 12px;
+    border: 1.5px solid #BFD9EE;
+    border-radius: 10px;
+    outline: none;
+    background: #F4F9FC;
+  }
+  .quick-own input:focus {
+    border-color: #34A688;
+    background: #F4FBF8;
+  }
+  .quick-preview {
+    margin-top: 10px;
+    background: #F4F9FC;
+    border: 1px dashed #BFD9EE;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    min-height: 42px;
+  }
+  .hint {
+    font-size: 13.5px;
+    color: #555;
+    margin-top: 12px;
+    text-align: center;
+  }
+  @media (max-width: 900px) {
+    .board { grid-template-columns: 1fr 1fr; }
+    .out { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 12px 10px 24px; }
+    .board { gap: 8px; }
+    .col { padding: 9px; }
+    .ins { grid-template-columns: 76px 1fr; gap: 6px 8px; }
+    .btn { font-size: 14px; padding: 9px 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="tag">바이브코딩</span>
+    <h1>웹앱 프롬프트 설계판</h1>
+    <span style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn y" onclick="shuffle()">랜덤 섞기</button>
+      <button class="btn ghost" onclick="resetAll()">처음부터</button>
+    </span>
+  </div>
+
+  <div class="guide">
+    <b>사용법</b> 아래 네 칸에서 하나씩 고르거나 <b>✏️ 직접 입력</b>해서 <b>한 번에 완성도 높은 프롬프트</b>를 만들어 복사해 보세요! (생성된 초안 글자는 눌러서 내 말로 고칠 수 있어요.)
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="out">
+    <div class="card">
+      <div class="lbl" style="margin-top:0;">내가 만들 웹앱 이름 (추천)</div>
+      <div class="name" id="cname">—</div>
+      <div class="desc" id="cdesc">네 칸에서 하나씩 고르면 생성형 AI에 바로 넣을 최적의 프롬프트가 완성됩니다.</div>
+      <div class="lbl">고른 조합</div>
+      <div class="mix" id="mix"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <b style="color:#1B5E8C; font-size:17px;">생성형 AI에 복사해 넣을 프롬프트</b>
+        <span style="font-size:13px; color:#555;">— 글자를 눌러 수정 가능</span>
+        <span class="edited" id="edited"></span>
+      </div>
+      <div class="ins" id="ins"></div>
+      <div class="row">
+        <button class="btn" type="button" onclick="copyIns()">프롬프트 복사하기</button>
+        <button class="btn save" type="button" onclick="saveResult()">내 결과 저장(.txt)</button>
+        <span class="toast" id="toast"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick multi-select modification prompts -->
+  <div class="quick-fix">
+    <div class="quick-title">
+      <span>생성 후 수정 요청하기 (여러 개 선택 가능)</span>
+      <span style="font-size:12px; font-weight:600; color:#555;">— 필요한 기능을 모두 고르거나 직접 입력해서 한 번에 복사하세요</span>
+    </div>
+    <div class="quick-grid" id="quickGrid"></div>
+    <div class="quick-own">
+      <input type="text" id="quickOwnInput" maxlength="80" placeholder="✏️ 직접 입력 (예: 버튼 누를 때 효과음도 넣어줘)" oninput="renderQuickPreview()">
+      <button class="btn save" type="button" onclick="copyQuickSelected()">선택한 수정 문구 복사</button>
+      <button class="btn ghost" type="button" onclick="clearQuick()">선택 비우기</button>
+    </div>
+    <div class="quick-preview" id="quickPreview">원하는 수정 버튼을 여러 개 누르거나 위 칸에 직접 입력해 보세요.</div>
+    <div class="toast" id="quickToast" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="hint">
+    <b>[규칙]</b> 칸의 “HTML 단일 파일로 작성” 문장은 절대 지우지 마세요. 그래야 오류가 안 나고 나중에 <b>.html 파일로 저장</b>하기 쉽습니다!
+  </div>
+</div>
+
+<script>
+const COLS = [
+  {
+    key: 'app',
+    title: '어떤 웹앱?',
+    sub: '주제·종류',
+    items: [
+      { n: '10초 맞추기', name: '10초 챌린지', desc: '시작 버튼을 누르고 속으로 10초를 센 뒤 멈추기 버튼을 눌러 정확도를 확인하는 웹앱' },
+      { n: 'OX 퀴즈', name: 'OX 퀴즈', desc: '문제를 읽고 O 또는 X 버튼을 눌러 정답 수와 점수를 올리는 퀴즈 웹앱' },
+      { n: '가위바위보', name: '가위바위보', desc: '가위·바위·보 버튼 중 하나를 누르면 컴퓨터와 대결하고 승·무·패 결과를 보여주는 웹앱' },
+      { n: '카드 뒤집기', name: '기억력 카드', desc: '뒤집힌 카드를 두 장씩 열어 같은 짝을 모두 찾는 기억력 웹앱 (시도 횟수 측정)' },
+      { n: '스피드 클릭', name: '스피드 클릭', desc: '제한 시간 10초 동안 화면에 나오는 버튼을 최대한 많이 눌러 기록을 세우는 웹앱' }
+    ]
+  },
+  {
+    key: 'data',
+    title: '무슨 데이터?',
+    sub: '화면 기록·점수',
+    items: [
+      { n: '오차와 최고 기록', name: '오차 기록', text: '목표와 몇 초(몇 점) 차이 나는지 오차를 계산해 보여주고, 가장 좋았던 최고 기록을 화면에 저장해 줘.' },
+      { n: '점수와 정답 개수', name: '점수판', text: '현재 점수와 맞춘 개수/전체 개수를 상단에 크게 표시해 줘.' },
+      { n: '승·무·패 전적표', name: '전적표', text: '내가 이긴 횟수, 비긴 횟수, 진 횟수를 표나 배지로 누적해서 보여줘.' },
+      { n: '최근 5개 기록 리스트', name: '기록 리스트', text: '실행할 때마다 최근 5번의 기록(숫자)이 아래에 순서대로 쌓이게 해줘.' }
+    ]
+  },
+  {
+    key: 'style',
+    title: '어떤 디자인?',
+    sub: '분위기·스타일',
+    items: [
+      { n: '깔끔한 파스텔톤', name: '파스텔', text: '눈이 편한 파스텔톤 색상과 둥근 카드형 디자인으로 깔끔하고 예쁘게 만들어 줘.' },
+      { n: '3D 입체 버튼 느낌', name: '입체', text: '누를 때 쏙 들어가는 듯한 그림자와 테두리가 있는 3D 입체 버튼 스타일로 만들어 줘.' },
+      { n: '신나는 오락실 스타일', name: '아케이드', text: '알록달록하고 활기찬 아케이드 느낌의 디자인으로 만들어 줘.' },
+      { n: '차분한 다크 모드', name: '다크', text: '어두운 남색 배경에 밝은 글씨와 포인트 색상을 쓴 세련된 다크 모드로 만들어 줘.' }
+    ]
+  },
+  {
+    key: 'extra',
+    title: '추가 기능?',
+    sub: '편의·재미',
+    items: [
+      { n: '리셋 버튼 + 결과 멘트', name: '응원형', text: '처음으로 돌아가는 리셋 버튼을 넣고, 결과에 따라 "완벽해요!", "아쉬워요!" 같은 한 줄 멘트를 띄워 줘.' },
+      { n: '키보드(Space) 조작', name: '키보드 지원', text: '마우스 클릭뿐만 아니라 키보드 스페이스바로도 핵심 버튼을 누를 수 있게 해줘.' },
+      { n: '눈 감기(숨김) 모드', name: '블라인드', text: '진행 중 숫자나 힌트를 잠깐 가릴 수 있는 체크박스(숨김 모드)를 넣어 줘.' },
+      { n: '쉬운 난이도 선택', name: '난이도', text: '쉬움·보통·어려움 버튼을 넣어 난이도를 골라 실행할 수 있게 해줘.' }
+    ]
+  }
+];
+
+const QUICK_ITEMS = [
+  { label: '+ 스페이스바 연결', text: '키보드 스페이스바로도 시작과 멈추기가 되게 해줘.' },
+  { label: '+ 리셋 버튼 추가', text: '리셋(다시 시작) 버튼을 추가해서 누르면 0으로 돌아가게 해줘.' },
+  { label: '+ 오차 데이터 표시', text: '목표 숫자(10초 등)와 얼마나 차이 나는지 오차 데이터를 화면에 크게 보여줘.' },
+  { label: '+ 최근 기록 표 추가', text: '이전 기록들이 아래 표에 최대 5개까지 저장되고 최고 기록이 강조되게 해줘.' },
+  { label: '+ 예쁜 디자인·모바일 대응', text: '배경과 버튼을 더 알록달록하고 둥글게, 스마트폰에서도 잘 보이게 다듬어줘.' }
+];
+
+const quickSel = new Set();
+
+const sel = { app: null, data: null, style: null, extra: null };
+const own = { app: '', data: '', style: '', extra: '' };
+const OWNHINT = {
+  app: ['예) 숫자 야구, 반응속도 테스트', '만들고 싶은 웹앱 이름'],
+  data: ['예) 평균 반응 속도, 연속 성공 수', '화면에 보여줄 숫자·기록'],
+  style: ['예) 바다 느낌, 노란 병아리 테마', '원하는 색감·분위기'],
+  extra: ['예) 10초 타이머 소리, 힌트 보기', '넣고 싶은 편의 기능']
+};
+
+let userEdited = false;
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function ownItem(k) {
+  const t = own[k].trim();
+  if (!t) return null;
+  if (k === 'app') return { n: t, name: t, desc: `'${t}' 웹앱` };
+  if (k === 'data') return { n: t, name: t, text: `화면에 '${t}' 데이터를 한눈에 보기 쉽게 계산해 표시해 줘.` };
+  if (k === 'style') return { n: t, name: t, text: `전체 화면을 '${t}' 분위기로 깔끔하고 보기 좋게 디자인해 줘.` };
+  return { n: t, name: t, text: `'${t}' 기능을 사용하기 쉽게 추가해 줘.` };
+}
+
+function getChoice(k) {
+  if (sel[k] === 'own') return ownItem(k);
+  const col = COLS.find(c => c.key === k);
+  return sel[k] == null ? null : col.items[sel[k]];
+}
+
+function isReady() {
+  return COLS.every(c => getChoice(c.key));
+}
+
+function draw() {
+  $('board').innerHTML = COLS.map(c =>
+    `<div class="col"><h2>${c.title}<small>${c.sub}</small></h2>` +
+    c.items.map((it, i) =>
+      `<button class="chip ${sel[c.key] === i ? 'on' : ''}" onclick="choose('${c.key}', ${i})">${it.n}</button>`
+    ).join('') +
+    `<button class="chip own ${sel[c.key] === 'own' ? 'on' : ''}" onclick="choose('${c.key}', 'own')">✏️ 직접 입력</button>` +
+    (sel[c.key] === 'own'
+      ? `<div class="ownbox"><input id="own_${c.key}" maxlength="40" placeholder="${OWNHINT[c.key][0]}" value="${esc(own[c.key])}" oninput="own['${c.key}']=this.value; userEdited=false; build()"><small>${OWNHINT[c.key][1]}을 짧게 적어요.</small></div>`
+      : '') +
+    `</div>`
+  ).join('');
+  build();
+}
+
+function choose(k, i) {
+  sel[k] = sel[k] === i ? null : i;
+  userEdited = false;
+  draw();
+  if (sel[k] === 'own') {
+    const el = $('own_' + k);
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+}
+
+function build() {
+  const G = getChoice('app');
+  const D = getChoice('data');
+  const S = getChoice('style');
+  const E = getChoice('extra');
+  const all = G && D && S && E;
+  const blank = '<span style="color:#aaa">( 네 칸을 모두 고르면 자동으로 채워져요 )</span>';
+
+  const role = (S && G) ? esc(`너는 '${S.name}' 분위기의 '${G.n}' 웹앱을 만드는 친절한 웹 개발자야.`) : blank;
+  const input = G ? esc(`사용자가 ${G.desc}를 클릭하거나 키보드로 조작해.`) : blank;
+  const work = (D && E) ? esc(`${D.text} 그리고 ${E.text}`) : blank;
+  const rule = 'HTML·CSS·JS를 하나의 단일 파일로만 작성해 줘. 외부 이미지 URL 없이 이모지나 간단한 도형만 쓰고, alert() 창 대신 화면 안에 메시지를 띄워 줘. PC와 스마트폰에서 모두 잘 보이게 만들어 줘.';
+
+  const rows = [
+    ['역할', role],
+    ['입력', input],
+    ['하는 일', work],
+    ['규칙', rule]
+  ];
+
+  $('ins').innerHTML = rows.map(r =>
+    `<div class="k ${r[0] === '규칙' ? 'rule' : ''}">[${r[0]}]</div>` +
+    `<div class="v"${all ? ' contenteditable="true" spellcheck="false" oninput="markEdited()"' : ''}>${r[1]}</div>`
+  ).join('');
+
+  $('edited').textContent = '';
+  $('cname').textContent = all ? `${S.name} ${G.name}` : '—';
+  $('cdesc').textContent = all
+    ? `'${G.n}'에 '${D.n}' 기능을 넣고 '${S.n}' 분위기로 꾸민 나만의 웹앱입니다.`
+    : '네 칸에서 하나씩 고르면 생성형 AI에 바로 넣을 최적의 프롬프트가 완성됩니다.';
+  $('mix').innerHTML = COLS.map(c => {
+    const it = getChoice(c.key);
+    return `<span>${c.sub}: ${it ? esc(it.n) : '?'}</span>`;
+  }).join('');
+}
+
+function markEdited() {
+  userEdited = true;
+  $('edited').textContent = '✎ 내가 고친 프롬프트';
+}
+
+function plainText() {
+  return [...document.querySelectorAll('#ins .k')]
+    .map((k, i) => k.textContent + ' ' + document.querySelectorAll('#ins .v')[i].textContent)
+    .join('\n');
+}
+
+function copyText(t, msg) {
+  const ok = () => { $('toast').textContent = msg; };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(t).then(ok, fallback);
+  } else {
+    fallback();
+  }
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      ok();
+    } catch (e) {
+      $('toast').textContent = '복사가 안 되면 글을 드래그해 Ctrl+C 하세요.';
+    }
+    ta.remove();
+  }
+}
+
+function copyIns() {
+  if (!isReady()) {
+    $('toast').textContent = '네 칸을 모두 골라 주세요! (직접 입력은 글자를 써야 해요)';
+    return;
+  }
+  copyText(plainText(), '복사 완료! 생성형 AI에 붙여넣어 한 번에 만들어 보세요.');
+}
+
+function renderQuick() {
+  $('quickGrid').innerHTML = QUICK_ITEMS.map((item, idx) =>
+    `<button type="button" class="qbtn ${quickSel.has(idx) ? 'on' : ''}" onclick="toggleQuick(${idx})">${esc(item.label)}</button>`
+  ).join('');
+  renderQuickPreview();
+}
+
+function toggleQuick(idx) {
+  if (quickSel.has(idx)) quickSel.delete(idx);
+  else quickSel.add(idx);
+  $('quickToast').textContent = '';
+  renderQuick();
+}
+
+function getQuickLines() {
+  const lines = [...quickSel].sort((a, b) => a - b).map(i => QUICK_ITEMS[i].text);
+  const custom = $('quickOwnInput').value.trim();
+  if (custom) lines.push(custom);
+  return lines;
+}
+
+function renderQuickPreview() {
+  const lines = getQuickLines();
+  const box = $('quickPreview');
+  if (lines.length === 0) {
+    box.textContent = '원하는 수정 버튼을 여러 개 누르거나 위 칸에 직접 입력해 보세요.';
+  } else {
+    box.textContent = lines.map((l, i) => `${i + 1}. ${l}`).join('\n');
+  }
+}
+
+function copyQuickSelected() {
+  const lines = getQuickLines();
+  if (lines.length === 0) {
+    $('quickToast').textContent = '먼저 수정 버튼을 하나 이상 고르거나 직접 입력해 주세요!';
+    return;
+  }
+  const text = lines.length === 1
+    ? lines[0]
+    : '아래 내용들을 한 번에 반영해서 수정해 줘:\n' + lines.map((l, i) => `${i + 1}. ${l}`).join('\n');
+
+  const ok = () => { $('quickToast').textContent = `수정 문구 ${lines.length}개 복사 완료! AI에 그대로 붙여넣으세요.`; };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else {
+    fallback();
+  }
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      ok();
+    } catch (e) {
+      $('quickToast').textContent = '복사가 안 되면 미리보기 글을 드래그해 Ctrl+C 하세요.';
+    }
+    ta.remove();
+  }
+}
+
+function clearQuick() {
+  quickSel.clear();
+  $('quickOwnInput').value = '';
+  $('quickToast').textContent = '';
+  renderQuick();
+}
+
+function shuffle() {
+  let n = 0;
+  $('toast').textContent = '';
+  userEdited = false;
+  const iv = setInterval(() => {
+    COLS.forEach(c => { sel[c.key] = Math.floor(Math.random() * c.items.length); });
+    draw();
+    document.querySelectorAll('.chip.on').forEach(e => e.classList.add('spin'));
+    if (++n >= 7) {
+      clearInterval(iv);
+      document.querySelectorAll('.chip.spin').forEach(e => e.classList.remove('spin'));
+    }
+  }, 85);
+}
+
+function resetAll() {
+  Object.keys(sel).forEach(k => { sel[k] = null; own[k] = ''; });
+  userEdited = false;
+  $('toast').textContent = '';
+  draw();
+}
+
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function saveResult() {
+  if (!isReady()) {
+    $('toast').textContent = '네 칸을 모두 골라야 저장할 수 있어요!';
+    return;
+  }
+  const txt = [
+    '바이브코딩 · 웹앱 프롬프트 설계판',
+    '저장한 날: ' + today(),
+    '',
+    '추천 웹앱 이름: ' + $('cname').textContent,
+    '고른 조합: ' + COLS.map(c => c.sub + '=' + getChoice(c.key).n).join(' / '),
+    '',
+    userEdited ? '[내가 수정한 프롬프트]' : '[완성 프롬프트]',
+    plainText(),
+    '',
+    '※ [규칙]의 "HTML·CSS·JS를 하나의 단일 파일로만 작성" 문장은 유지하세요.'
+  ].join('\n');
+
+  const blob = new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '내_웹앱_프롬프트_' + today() + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+  $('toast').textContent = '저장 완료! 다운로드 폴더를 확인하세요.';
+}
+
+draw();
+renderQuick();
+</script>
+</body>
+</html>
