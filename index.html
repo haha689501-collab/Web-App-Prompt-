@@ -527,8 +527,8 @@ function build() {
   const blank = '<span style="color:#aaa">( 네 칸을 모두 고르면 자동으로 채워져요 )</span>';
 
   const role = (S && G) ? esc(`너는 '${S.name}' 분위기의 '${G.n}' 웹앱을 만드는 친절한 웹 개발자야.`) : blank;
-  const input = G ? esc(`사용자가 ${G.desc}를 클릭하거나 키보드로 조작해.`) : blank;
-  const work = (D && E) ? esc(`${D.text} 그리고 ${E.text}`) : blank;
+  const input = (G && D) ? esc(`사용자가 입력한 '${G.n}' 조건과 '${D.n}' 관련 데이터(버튼·키보드 조작 포함)를 받아서 작업해.`) : blank;
+  const work = (D && E) ? esc(`그 입력을 바탕으로 ${D.text} 그리고 ${E.text}`) : blank;
   const rule = 'HTML·CSS·JS를 하나의 단일 파일로만 작성해 줘. 외부 이미지 URL 없이 이모지나 간단한 도형만 쓰고, alert() 창 대신 화면 안에 메시지를 띄워 줘. PC와 스마트폰에서 모두 잘 보이게 만들어 줘.';
 
   const rows = [
